@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>lerobot_policy</name>
+  <version>0.1.0</version>
+  <description>학습한 정책(SmolVLA, ACT …)으로 로봇을 움직이는 policy 노드 (lerobot-rollout 의 ROS 판)</description>
+  <maintainer email="kms62197724@gmail.com">UNITA Manipulation</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>lerobot_common</depend>
+  <!-- 호스트 프로세스 띄우기 (host_process) -->
+  <depend>lerobot_bridge</depend>
+  <exec_depend>python3-zmq</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

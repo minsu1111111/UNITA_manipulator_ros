@@ -11,6 +11,7 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>lerobot_bridge</exec_depend>
   <exec_depend>lerobot_description</exec_depend>
+  <exec_depend>lerobot_policy</exec_depend>
   <exec_depend>lerobot_recorder</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>rviz2</exec_depend>

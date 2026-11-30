@@ -10,9 +10,10 @@
 | 토픽 | 타입 | 발행 | 구독 | 주기 |
 |---|---|---|---|---|
 | `robot/joint_states` | `sensor_msgs/JointState` | `lerobot_bridge robot` (나중에 sim 도) | 누구나 | fps (기본 60) |
-| `robot/command` | `sensor_msgs/JointState` | `lerobot_bridge teleop` (나중엔 safety 만) | `lerobot_bridge robot` | 리더 주기 |
+| `robot/command` | `sensor_msgs/JointState` | `lerobot_bridge teleop` 또는 `lerobot_policy policy` (나중엔 safety 만) | `lerobot_bridge robot` | 리더 주기 / 30 |
 | `robot/cam/<name>/image/compressed` | `sensor_msgs/CompressedImage` (jpeg) | `lerobot_bridge robot` | 누구나 | 30 (`camera_fps`) |
 | `leader/joint_states` | `sensor_msgs/JointState` | `lerobot_bridge leader` | `teleop` | fps (기본 60) |
+| `task/instruction` | `std_msgs/String` (EVENT) | 누구나 (나중에 task/operator/speech) | `lerobot_policy policy` | 바꿀 때만 |
 | `template/max_joint_speed` | `std_msgs/Float64` | `lerobot_template joint_speed` | — | 관절 상태 주기 |
 
 카메라 `<name>`: 양팔 `top`, `left_wrist`, `right_wrist` / 단팔 `wrist`. 해상도 top 640×480, 손목 320×240 (학습 데이터와 같음).
@@ -57,8 +58,7 @@ lerobot 단위가 필요한 곳(정책 입력, 데이터셋)에서만 `lerobot_c
 
 | 토픽 | 타입 | 누가 | 용도 |
 |---|---|---|---|
-| `policy/action` | `sensor_msgs/JointState` (rad) | policy → safety | 정책 출력. 로봇에 직접 보내지 않는다 |
-| `task/instruction` | `std_msgs/String` | task/operator/speech → policy | SmolVLA 지시문 |
+| `policy/action` | `sensor_msgs/JointState` (rad) | policy → safety | 정책 출력. safety 가 생기면 policy 노드를 `-p output:=policy/action` 으로 |
 | `safety/estop` | `std_msgs/Bool` (EVENT) | operator, speech → safety | 비상정지 |
 | `speech/command` | `std_msgs/String` (EVENT) | speech | 인식한 명령 |
 | `speech/say` | `std_msgs/String` (EVENT) | 누구나 → speech | 읽을 문구 |
@@ -66,6 +66,6 @@ lerobot 단위가 필요한 곳(정책 입력, 데이터셋)에서만 `lerobot_c
 
 ## 규칙
 
-1. `robot/command` 를 발행하는 노드는 한 번에 하나다. 지금은 `teleop`, 정책이 붙으면 `safety` 만 발행한다.
+1. `robot/command` 를 발행하는 노드는 한 번에 하나다. 지금은 `teleop` 또는 `policy`, safety 가 생기면 `safety` 만 발행한다.
 2. 새 토픽은 이 표에 먼저 적고, `topics.py` 에 상수를 추가한다.
 3. 단위는 rad. 도나 0~100 을 토픽에 싣지 않는다.

@@ -42,6 +42,33 @@ ros2 run lerobot_recorder keyboard --ros-args -p num_episodes:=10 -p episode_tim
 **끄기: Ctrl+C 한 번** — 모든 노드가 같이 꺼진다. robot 이 꺼지면 토크가 꺼지니 팔을 받칠 것.
 녹화 중에 Ctrl+C 를 눌러도 그 에피소드는 끝까지 저장된다.
 
+## policy.launch.py — 학습한 정책으로 (= lerobot-rollout)
+
+```bash
+ros2 launch lerobot_bringup policy.launch.py policy:=UNITAmanipulation/smolvla_color_block_basket task:="Put the yellow block in the yellow basket"
+```
+
+robot + policy. teleop.launch.py 와 같이 띄우지 말 것 (둘 다 `robot/command` 를 낸다).
+
+| 인자 | 기본 | 설명 |
+|---|---|---|
+| `policy` | | Hub 이름 또는 로컬 폴더 |
+| `task` | | 언어 지시문 (학습 때 문장 그대로) |
+| `device` | `auto` | GPU 있으면 GPU |
+| `max_rel` | `20` | robot 노드의 스텝당 최대 변화(도) |
+| `max_step` | `10` | policy 노드의 틱당 최대 변화(도, 그리퍼 0~100) |
+| `refill_at` | `15` | 남은 동작이 이만큼이면 다음 청크 요청 |
+| `enabled` | `true` | `false` 면 멈춘 채로 시작 → `ros2 param set /policy enabled true` |
+| `mock`, `mock_policy` | `false` | 로봇 없이 / 모델 없이 |
+| `arm`, `cameras`, `rviz` | | teleop.launch.py 와 같음 |
+| `record`, `experiment_name` | | 정책 실행을 에피소드로 녹화 (평가용). task 는 위 `task` 를 씀 |
+
+```bash
+ros2 launch lerobot_bringup policy.launch.py mock:=true mock_policy:=true rviz:=true
+```
+
+자세한 건 [lerobot_policy/README.md](../lerobot_policy/README.md).
+
 ## view.launch.py — 로봇 모델 + RViz 만
 
 이미 떠 있는 로봇(또는 리더)을 볼 때.
