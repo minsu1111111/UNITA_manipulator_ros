@@ -27,6 +27,7 @@ import os
 import platform
 import re
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -43,6 +44,9 @@ from rclpy.signals import SignalHandlerOptions
 from std_srvs.srv import Trigger
 
 HELP = "→/n: next   ←/r: re-record   Esc/q: stop recording"
+# 상태 줄은 0.05 s 마다 같은 자리에 다시 쓴다. 터미널 폭을 넘으면 줄이 접혀 덮어쓰기가 안 되고 줄이 계속 쌓이므로
+# 폭에 맞춰 자르고, 한국어 터미널에서 두 칸으로 잡히는 기호(●, 화살표)는 쓰지 않는다.
+SHORT_HELP = "  [->/n next, <-/r redo, Esc/q stop]"
 
 
 # ----------------------------------------------------------------------------- lerobot 과 같은 음성
@@ -146,14 +150,25 @@ class Controller(Node):
         return res.success, res.message
 
 
+def status_line(label: str, episode: str, dt: float, duration_s: float) -> str:
+    """터미널 한 줄에 들어가는 상태 줄 (색 코드는 폭에 안 셈)."""
+    cols = shutil.get_terminal_size((80, 24)).columns - 2
+    tag = "REC  " if label == "REC" else "RESET"
+    body = f" {episode}  {dt:5.1f} / {duration_s:.0f} s"
+    if len(tag) + len(body) + len(SHORT_HELP) <= cols:
+        body += SHORT_HELP
+    body = body[: max(0, cols - len(tag))]
+    color = "\033[91m" if label == "REC" else "\033[93m"
+    return f"{color}{tag}\033[0m{body}"
+
+
 def run_phase(label: str, duration_s: float, episode: str, keys: Keys, events: Events):
     """lerobot 의 record_loop 처럼 시간이 다 되거나 exit_early 가 켜질 때까지. 상태 줄을 갱신한다."""
     t0 = time.time()
     while time.time() - t0 < duration_s and not events.exit_early:
         keys.poll(events)
         dt = time.time() - t0
-        mark = "\033[91m● REC  \033[0m" if label == "REC" else "\033[93m◌ RESET\033[0m"
-        print(f"\r{mark} {episode}  {dt:5.1f} / {duration_s:.0f} s   [{HELP}]\033[K", end="", flush=True)
+        print("\r" + status_line(label, episode, dt, duration_s) + "\033[K", end="", flush=True)
         time.sleep(0.05)
     print("\r\033[K", end="", flush=True)
     events.exit_early = False
