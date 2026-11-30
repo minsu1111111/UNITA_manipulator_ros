@@ -24,7 +24,8 @@ UNITA_manipulator_ros/
 ├── lerobot_bridge/           lerobot 기능을 ROS 노드로. lerobot 과 만나는 유일한 패키지
 │   ├── lerobot_bridge/       ROS 노드: robot, leader, teleop
 │   └── hosts/                모터·카메라를 실제로 다루는 쪽: hw_host (lerobot env), mock_host (lerobot 불필요)
-├── lerobot_bringup/          launch 파일: 텔레옵 한 번에 (RViz·녹화 옵션), 로봇 모델 보기
+├── lerobot_policy/           학습한 정책(SmolVLA·ACT)으로 로봇 움직이기: policy 노드 + 정책 호스트 (lerobot env, GPU)
+├── lerobot_bringup/          launch 파일: 텔레옵·정책 실행 한 번에 (RViz·녹화 옵션), 로봇 모델 보기
 ├── lerobot_template/         새 패키지를 만들 때 복사하는 예제 (joint_speed 노드 + 테스트)
 ├── lerobot_description/      SO-101 URDF·메시·카메라 프레임·RViz 설정. robot/joint_states → TF (state_publisher)
 ├── lerobot_recorder/         에피소드 녹화 (rosbag2) + 키보드 시작·저장·버리기
@@ -40,7 +41,7 @@ UNITA_manipulator_ros/
 | `lerobot_sim` | 장면은 있음. `robot/joint_states`·카메라를 내고 `robot/command` 를 받는 노드 ([lerobot_sim/README.md](lerobot_sim/README.md)) |
 | `lerobot_perception` | 카메라 토픽 → 물체 인식 결과 |
 | `lerobot_speech` | STT → `speech/command`, `speech/say` → TTS |
-| `lerobot_safety` | 정책과 로봇 사이 안전 게이트 (스텝 제한, 비상정지) |
+| `lerobot_safety` | 정책과 로봇 사이 안전 게이트 (비상정지, 작업 공간 제한). 생기면 policy 는 `-p output:=policy/action` |
 | `lerobot_task` / `lerobot_operator` / `lerobot_interfaces` | 과제 흐름·성공 판정 / 시작·정지 입력 / 커스텀 메시지 |
 
 ## 노드 그래프
@@ -49,8 +50,8 @@ UNITA_manipulator_ros/
  [hw_host 또는 mock_host] ◀─ZMQ─▶ [robot 노드] ──▶ robot/joint_states, robot/cam/*        (rad)
                                                ◀── robot/command
                                                         ▲
-                                                 [teleop 노드]
- [hw_host 또는 mock_host] ──ZMQ─▶ [leader 노드] ──▶ leader/joint_states ─┘
+                                                 [teleop 노드]   또는   [policy 노드] ◀─ZMQ─▶ [policy_host] (GPU)
+ [hw_host 또는 mock_host] ──ZMQ─▶ [leader 노드] ──▶ leader/joint_states ─┘          ▲ robot/joint_states, robot/cam/*, task/instruction
 ```
 
 ROS2 Humble 의 `rclpy` 는 시스템 Python **3.10** 전용이고 lerobot 0.6.1 은 Python **3.12**(conda `lerobot` env)가 필요해서
@@ -66,6 +67,7 @@ ros2 launch lerobot_bringup teleop.launch.py
 
 robot + leader + teleop 이 한 번에 뜬다. 자주 쓰는 옵션: `arm:=left`, `mock:=true`, `max_rel:=20`, `rviz:=true`,
 `record:=true experiment_name:=… task:="…"` (키보드는 다른 터미널에서 `ros2 run lerobot_recorder keyboard`). Ctrl+C 한 번으로 전부 꺼진다.
+정책으로 움직이려면 `ros2 launch lerobot_bringup policy.launch.py policy:=… task:="…"` (아래 "정책 실행").
 로봇 모델만 보려면 `ros2 launch lerobot_bringup view.launch.py` (리더는 `who:=leader`). 자세한 건 [lerobot_bringup/README.md](lerobot_bringup/README.md).
 
 아래는 같은 일을 노드 하나씩 `ros2 run` 으로 하는 방법이다 — 노드가 무엇을 하는지 배울 때, 문제를 좁힐 때 쓴다.
@@ -147,20 +149,31 @@ ros2 run lerobot_dataset convert ~/ros_episodes/pour_water --repo-id local/pour_
 
 결과는 `lerobot-record` 로 모은 데이터셋과 같은 형식이라 `lerobot-train` 에 바로 넣는다. 자세한 건 [lerobot_recorder](lerobot_recorder/README.md), [lerobot_dataset](lerobot_dataset/README.md).
 
+## 정책 실행 (= `lerobot-rollout`)
+
+```bash
+ros2 launch lerobot_bringup policy.launch.py policy:=UNITAmanipulation/smolvla_color_block_basket task:="Put the yellow block in the yellow basket"
+```
+
+robot + policy 가 뜬다. policy 노드가 lerobot env 의 정책 호스트를 띄워 모델을 불러오고(GPU 있으면 CUDA),
+관절·카메라를 보내 받은 동작 청크를 30 Hz 로 `robot/command` 에 낸다. 멈춤은 `ros2 param set /policy enabled false`,
+지시문 바꾸기는 `/task/instruction` 토픽. 모델 없이는 `mock:=true mock_policy:=true`.
+GPU 가 없으면 추론이 느려 움직였다 멈췄다 한다 (노트북 CPU 의 SmolVLA 약 16 s). 자세한 건 [lerobot_policy](lerobot_policy/README.md).
+
 ## lerobot 명령과의 대응
 
 | lerobot | 여기서 | 상태 |
 |---|---|---|
 | `lerobot-teleoperate` | `robot` + `leader` + `teleop` | ✅ |
 | `lerobot-replay` | `robot` + `replay` (데이터셋을 로봇처럼 재생 — 로봇 없이 실제 영상으로 개발) | 다음 |
-| `lerobot-rollout` (SmolVLA·ACT 등) | `robot` + `policy` + `safety` | 다음 |
+| `lerobot-rollout` (SmolVLA·ACT 등) | `robot` + `policy` (`safety` 는 다음) | ✅ (mock·녹화 재생·CPU 로 검증, GPU·실기 전) |
 | `lerobot-record` | `robot` + `leader` + `teleop` + `lerobot_recorder` → `lerobot_dataset convert` | ✅ (mock 으로 검증, 실기 전) |
 | `lerobot-calibrate`, `lerobot-setup-motors`, `lerobot-train` | lerobot 그대로 | ROS 화하지 않음 |
 
 ## 규칙
 
-1. lerobot 을 import 하는 코드는 `lerobot_bridge/hosts/` 에만 둔다.
-2. `robot/command` 를 발행하는 노드는 하나뿐이다 (지금 `teleop`, 정책이 붙으면 `safety`).
+1. lerobot 을 import 하는 코드는 `hosts/` 폴더(`lerobot_bridge/hosts/`, `lerobot_policy/hosts/`)에만 둔다.
+2. `robot/command` 를 발행하는 노드는 한 번에 하나다 (`teleop` 또는 `policy`, safety 가 생기면 `safety`).
 3. 토픽을 추가·변경하면 `docs/TOPICS.md` 를 먼저 고친다. 단위는 rad.
 
 ## 참고 자료
@@ -210,5 +223,9 @@ MoveIt 2·녹화·데이터셋 변환·정책 추론까지 있다. 구조를 그
 - 시뮬 장면: 단팔·양팔 모두 MuJoCo 3.8.1 에서 열리고 관절·액추에이터 이름이 토픽 계약과 같음
 - 로봇 모델: URDF 와 MuJoCo 장면이 같은 관절값에서 링크 위치 0.002 mm 이내로 같음 (단팔·양팔). mock 로봇 + `state_publisher` 로 TF 가 관절을 따라 움직임
 - 녹화·변환: mock 텔레옵을 키보드로 녹화(저장·버리기) → 변환한 데이터셋의 `info.json` 특징 정의가 `lerobot-record` 양팔 데이터셋과 같음. 단위(도·0~100)·영상 색(RGB)·미래 값 미사용 확인
+
+- 정책 실행: mock 로봇 + 가짜 정책으로 명령 30 Hz·청크 이음새 매끄러움(틱당 변화 = 이론값)·느린 추론(움직였다 멈춤)·멈춤/재개·task 변경·Ctrl+C 확인.
+  실제 SmolVLA(`smolvla_color_block_basket`, CPU)에 녹화 에피소드 관측을 넣으면 낸 동작이 녹화된 명령과 평균 0.1~2.9° 차이
+  (가만히 있기 대비 최대 30°) → 전처리·영상 색·단위·관절 순서가 학습과 같음. 녹화 재생(bag) + policy 노드 끝까지 동작
 
 실제 모터로는 아직 안 돌려봄. 첫 실기: `-p arm:=left -p cameras:=false -p max_rel:=20` 부터 ([SETUP.md 6번](docs/SETUP.md#6-로봇-pc-만--lerobot-robotenv-캘리브레이션)).

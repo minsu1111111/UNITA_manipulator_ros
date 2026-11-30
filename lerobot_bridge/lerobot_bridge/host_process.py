@@ -1,7 +1,8 @@
 """호스트 프로세스 띄우기/정리.
 
-실제 하드웨어 호스트(hosts/hw_host.py)는 lerobot env 의 python(3.12)으로, mock 호스트(hosts/mock_host.py)는
+실제 하드웨어 호스트(hosts/hw_host.py)는 lerobot env 의 python(3.12)으로, mock 호스트(hosts/mock_*.py)는
 이 노드와 같은 시스템 python 으로 띄운다 — mock 은 lerobot 이 없는 PC 에서도 돈다.
+다른 패키지도 자기 share/<패키지>/hosts/ 의 호스트를 같은 방식으로 띄운다 (예: lerobot_policy).
 
 lerobot python 찾는 순서:
     1. robot.env 의 LEROBOT_PY
@@ -50,15 +51,17 @@ def lerobot_python(preferred: str = "") -> str:
     )
 
 
-def host_script(name: str) -> str:
-    """share/lerobot_bridge/hosts/<name>.py"""
-    return os.path.join(get_package_share_directory("lerobot_bridge"), "hosts", f"{name}.py")
+def host_script(name: str, package: str = "lerobot_bridge") -> str:
+    """share/<package>/hosts/<name>.py"""
+    return os.path.join(get_package_share_directory(package), "hosts", f"{name}.py")
 
 
-def host_command(script: str, args: list[str], lerobot_py: str = "") -> list[str]:
-    """mock_host 는 이 노드의 python 으로, 나머지는 lerobot python 으로."""
-    python = sys.executable if script == "mock_host" else lerobot_python(lerobot_py)
-    return [python, host_script(script), *args]
+def host_command(
+    script: str, args: list[str], lerobot_py: str = "", package: str = "lerobot_bridge"
+) -> list[str]:
+    """mock_* 호스트는 이 노드의 python 으로, 나머지는 lerobot python 으로."""
+    python = sys.executable if script.startswith("mock_") else lerobot_python(lerobot_py)
+    return [python, host_script(script, package), *args]
 
 
 def _die_with_parent():

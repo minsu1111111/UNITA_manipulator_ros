@@ -17,6 +17,6 @@ setup(
     zip_safe=True,
     maintainer="UNITA Manipulation",
     maintainer_email="kms62197724@gmail.com",
-    description="launch 파일: 텔레옵, 로봇 모델 보기",
+    description="launch 파일: 텔레옵, 정책 실행, 로봇 모델 보기",
     license="Apache-2.0",
 )
