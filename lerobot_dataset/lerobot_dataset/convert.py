@@ -5,8 +5,8 @@
 
 원본 legalaspro/so101-ros-physical-ai (Apache-2.0) 의 rosbag_to_lerobot/converter.py·cli.py 를 바탕으로 다시 썼다.
 원본과 다른 점:
-  - 프로세스를 둘로 나눈다. 이 파일(ROS python 3.10)이 bag 을 읽고 시각을 맞춰 프레임을 만들고,
-    lerobot env 의 lerobot_bridge/hosts/dataset_writer.py 가 데이터셋을 쓴다 (Humble 에서는 한 프로세스에 둘 수 없음)
+  - 프로세스를 둘로 나눈다. 이 파일(ROS, 시스템 python)이 bag 을 읽고 시각을 맞춰 프레임을 만들고,
+    lerobot env 의 lerobot_bridge/hosts/dataset_writer.py 가 데이터셋을 쓴다 (ROS 와 lerobot 의 python 환경이 따로라서)
   - 설정 YAML 대신 토픽 계약(docs/TOPICS.md)에서 특징을 정한다:
         observation.state      ← /robot/joint_states
         action                 ← /robot/command

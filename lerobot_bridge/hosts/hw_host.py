@@ -2,8 +2,8 @@
 """실제 하드웨어 호스트 — lerobot 으로 로봇(팔로워) 또는 텔레옵 장치(리더) 하나를 열고 ZMQ 로 ROS2 노드와 통신한다.
 양팔이면 lerobot 의 bi_so_follower / bi_so_leader 를 그대로 쓴다 (모터 이름 left_* / right_* 12개, 데이터셋 순서와 동일).
 
-왜 따로 프로세스인가: ROS2 Humble 의 rclpy 는 시스템 Python 3.10 전용 C 확장이고, lerobot 0.6.x 는
-Python 3.12 (conda `lerobot` env) 가 필요하다. 한 프로세스에서 둘을 같이 import 할 수 없으므로
+왜 따로 프로세스인가: rclpy 는 시스템 python, lerobot 은 conda `lerobot` env 에 있다. Humble 때는 python 버전이
+달라(3.10 / 3.12) 같이 import 할 수 없었고, Jazzy 는 둘 다 3.12 지만 두 환경의 패키지가 섞이지 않게 그대로 나눠 둔다.
 lerobot 쪽(이 파일)과 ROS2 쪽(`lerobot_bridge/hw_bridge.py`)을 ZMQ 로 잇는다 (LeKiwi 호스트와 같은 방식).
 ZMQ 프로토콜과 루프는 host_core.py 에 있다 (mock_host.py 와 공유).
 

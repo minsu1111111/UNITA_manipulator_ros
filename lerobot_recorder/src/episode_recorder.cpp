@@ -1,7 +1,7 @@
 // 원본: legalaspro/so101-ros-physical-ai (Apache-2.0, 커밋 58318c9) 의 episode_recorder/src/episode_recorder.cpp
 // 변경:
 //   - root_dir 기본값: /tmp/episode_recorder → $HOME/ros_episodes
-//   - storage_id 기본값: mcap → sqlite3 (Humble 기본 플러그인)
+//   - storage_id 기본값: mcap → sqlite3 (예전 녹화와 같은 형식)
 //   - task 가 비어도 configure 는 통과 (녹화 시작 때 검사는 원본 그대로)
 //   - ~/delete_last_episode 서비스 (마지막 저장 에피소드 삭제 + 번호 되돌림)
 //   - topics 를 비우면 /robot/joint_states, /robot/command + /robot/cam/*/image/compressed 자동 탐색
@@ -36,7 +36,7 @@ EpisodeRecorder::EpisodeRecorder(const rclcpp::NodeOptions &options)
   // Declare parameters
   this->declare_parameter<std::vector<std::string>>("topics", std::vector<std::string>{});
   this->declare_parameter<std::string>("root_dir", "");  // [UNITA] 비우면 $HOME/ros_episodes
-  this->declare_parameter<std::string>("storage_id", "sqlite3");  // [UNITA] Humble 기본. mcap 은 ros-humble-rosbag2-storage-mcap 필요
+  this->declare_parameter<std::string>("storage_id", "sqlite3");  // [UNITA] 예전 녹화와 같은 형식. mcap 은 ros-jazzy-rosbag2-storage-mcap 필요
   this->declare_parameter<double>("max_episode_duration", 0.0);
   this->declare_parameter<std::string>("experiment_name", "");
   this->declare_parameter<std::string>("task", "");

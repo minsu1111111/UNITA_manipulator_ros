@@ -4,7 +4,7 @@ LeRobot 으로 학습한 정책을 ROS2 시스템에 통합해, 인식부터 실
 수집과 학습은 LeRobot 그대로 두고, 로봇 실행을 ROS2 노드로 구조화한다. 각자 노드 하나씩 맡아 개발하고,
 시뮬레이터(MuJoCo)·비전·음성을 같은 토픽에 붙인다.
 
-대상: SO-101 양팔(`bi_so_follower`) 기본, 단팔도 같은 코드. Ubuntu 22.04 + ROS2 Humble, lerobot 0.6.1.
+대상: SO-101 양팔(`bi_so_follower`) 기본, 단팔도 같은 코드. Ubuntu 24.04 + ROS2 Jazzy, lerobot 0.6.1.
 
 **처음이면 [docs/SETUP.md](docs/SETUP.md) 부터.** 로봇 없이 개발하는 사람은 ROS 만 있으면 된다 (lerobot 불필요).
 
@@ -54,8 +54,9 @@ UNITA_manipulator_ros/
  [hw_host 또는 mock_host] ──ZMQ─▶ [leader 노드] ──▶ leader/joint_states ─┘          ▲ robot/joint_states, robot/cam/*, task/instruction
 ```
 
-ROS2 Humble 의 `rclpy` 는 시스템 Python **3.10** 전용이고 lerobot 0.6.1 은 Python **3.12**(conda `lerobot` env)가 필요해서
-한 프로세스에 둘을 넣을 수 없다. 그래서 `robot`/`leader` 노드가 호스트를 자식 프로세스로 띄우고 ZMQ 로 주고받는다.
+ROS 노드는 시스템 python, lerobot 은 conda `lerobot` env 에서 돈다. 그래서 `robot`/`leader` 노드가 호스트를 자식 프로세스로
+띄우고 ZMQ 로 주고받는다. (Humble 때는 python 버전이 3.10 / 3.12 로 달라 나눌 수밖에 없었다. Jazzy 는 둘 다 3.12 지만
+한 프로세스로 합치는 것은 시험하지 않았고, 두 환경의 패키지가 섞이지 않도록 구조를 그대로 둔다.)
 실제 팔이면 lerobot env 의 python 으로 `hw_host`, `mock:=true` 면 시스템 python 으로 `mock_host` 를 띄운다.
 사용자는 신경 쓸 필요 없다 — `ros2 run` 한 번이면 둘 다 뜨고 같이 꺼진다.
 
@@ -186,11 +187,11 @@ SO-101 리더·팔로워를 ROS2 로 돌리는 스택. 모터를 lerobot 대신 
 MoveIt 2·녹화·데이터셋 변환·정책 추론까지 있다. 구조를 그대로 쓰지 않고, 해당 부분을 만들 때 설계를 참고한다.
 
 아래 패키지의 원본 코드가 [`reference/so101-ros-physical-ai/`](reference/so101-ros-physical-ai/) 에 있다 (빌드 제외).
-패키지마다 Humble 에서 빌드·실행되는지, 가져다 쓸 때의 절차는 그 폴더 README 에 있다.
+패키지마다 (예전 기준인) Humble 에서 빌드·실행되는지, 가져다 쓸 때의 절차는 그 폴더 README 에 있다.
 
 우리와 다른 점 (가져올 때 주의):
 
-- Ubuntu 24.04 + ROS2 Jazzy 기준 (우리는 22.04 + Humble)
+- Ubuntu 24.04 + ROS2 Jazzy 기준 (우리와 같음)
 - 리더 1 + 팔로워 1 만 지원 (우리는 양팔이 기본)
 - lerobot 을 모터 구동에 쓰지 않는다 → 관절값 단위·캘리브레이션이 lerobot 데이터셋과 같은지 따로 확인해야 한다
 - 수집은 ROS 녹화 → 변환 방식 (우리는 이걸 `lerobot_recorder` / `lerobot_dataset` 으로 옮겼고, `lerobot-record` 도 그대로 쓸 수 있다)

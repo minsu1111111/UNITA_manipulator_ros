@@ -31,7 +31,7 @@ def make_bag(path, seconds=1.0, joint_hz=60, cam_hz=30, start_cmd_s=0.0, right_s
         ("/robot/command", "sensor_msgs/msg/JointState"),
         ("/robot/cam/top/image/compressed", "sensor_msgs/msg/CompressedImage"),
     ):
-        w.create_topic(rosbag2_py.TopicMetadata(name=name, type=typ, serialization_format="cdr"))
+        w.create_topic(rosbag2_py.TopicMetadata(id=0, name=name, type=typ, serialization_format="cdr"))
     jpeg = cv2.imencode(".jpg", np.zeros((48, 64, 3), np.uint8))[1].tobytes()
     t0 = 1_000 * NS
     events = []

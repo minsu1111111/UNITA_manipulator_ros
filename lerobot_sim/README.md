@@ -18,7 +18,7 @@ lerobot_sim/
 시스템 python 에 MuJoCo 를 깔고 (`docs/SETUP.md` 7번, conda 꺼진 터미널):
 
 ```bash
-python3 -m pip install --user mujoco
+python3 -m pip install --user --break-system-packages mujoco
 ```
 ```bash
 python3 -m mujoco.viewer --mjcf="$(ros2 pkg prefix lerobot_sim)/share/lerobot_sim/models/bimanual.xml"
@@ -53,7 +53,7 @@ python3 -m mujoco.viewer --mjcf="$(ros2 pkg prefix lerobot_sim)/share/lerobot_si
 
 시작 전에 알아둘 것:
 
-- 시뮬 노드는 ROS 노드라 **시스템 python(3.10)** 에서 돈다. MuJoCo 도 거기에 깐다 (위 명령). lerobot env 는 필요 없다.
+- 시뮬 노드는 ROS 노드라 **시스템 python(3.12)** 에서 돈다. MuJoCo 도 거기에 깐다 (위 명령). lerobot env 는 필요 없다.
   MuJoCo 는 apt 패키지가 없어 `rosdep` 으로 깔리지 않는다 — 노드를 만들면 이 README 에 설치 명령을 꼭 남길 것.
 - 손목 카메라는 MJCF 에 없다. 손목에 `<camera>` 를 직접 달아야 한다.
 - 실제 영상으로 학습한 정책은 렌더링 영상에서 제대로 동작하지 않는다. 시뮬 영상은 시뮬에서 모은 데이터로 학습한 정책에만 의미가 있다.

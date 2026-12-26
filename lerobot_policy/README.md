@@ -9,7 +9,7 @@ task/instruction   ─┘         │
                               └──▶ robot/command ──▶ [robot 노드] ──▶ 로봇
 ```
 
-`robot`/`leader` 노드와 같은 구조다. ROS(python 3.10)와 lerobot(python 3.12)은 한 프로세스에 둘 수 없어서,
+`robot`/`leader` 노드와 같은 구조다. ROS(시스템 python)와 lerobot(conda env)은 환경이 따로라서,
 노드가 정책 호스트를 자식 프로세스로 띄우고 ZMQ 로 관측을 보내 동작을 받는다. 같이 뜨고 같이 꺼진다.
 
 ## 실행
