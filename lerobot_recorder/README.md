@@ -89,7 +89,7 @@ Recording episode 0  (episode_time_s 동안 녹화)
 | `experiment_name` | (없음) | 저장 폴더 이름. 데이터셋 하나 = 실험 하나 |
 | `root_dir` | `~/ros_episodes` | 저장 위치 |
 | `topics` | (기본값) | 녹화할 토픽 목록. 주면 카메라 자동 탐색은 하지 않는다 |
-| `storage_id` | `sqlite3` | `mcap` 은 `sudo apt install ros-humble-rosbag2-storage-mcap` 후 |
+| `storage_id` | `sqlite3` | `mcap` 은 `sudo apt install ros-jazzy-rosbag2-storage-mcap` 후 |
 | `max_episode_duration` | `0` | 이 시간(초)이 지나면 자동 저장. 0 = 제한 없음 |
 | `start_gate_max_age_s` | `0.5` | 시작할 때 모든 토픽이 이 시간 안에 들어와 있어야 함. 0 = 검사 안 함 |
 
@@ -113,7 +113,7 @@ ros2 service call /episode_recorder/start_recording std_srvs/srv/Trigger
 - 카메라 자동 탐색일 때 탐색 타이머를 멈추지 않음 (launch 로 같이 띄우면 카메라 토픽이 recorder 보다 늦게 생긴다)
 - `topics` 를 비우면 토픽 계약의 기본값 + 카메라 자동 탐색
 - `task` 가 비어도 시작은 하고, 녹화를 시작할 때 검사 (원본은 시작 자체를 거부)
-- 기본값: 저장 위치 `/tmp/episode_recorder` → `~/ros_episodes`, 저장 형식 `mcap` → `sqlite3` (Humble 기본 플러그인)
+- 기본값: 저장 위치 `/tmp/episode_recorder` → `~/ros_episodes`, 저장 형식 `mcap` → `sqlite3` (Humble 때 정한 값. 예전 녹화와 같은 형식으로 유지)
 - `~/delete_last_episode` 서비스 추가 (리셋 중 ← 로 방금 저장한 에피소드를 다시 녹화하려고)
 - 패키지 이름 `lerobot_recorder`, 실행 파일 `recorder` / `manual_keyboard`. 원본 키보드(`teleop_episode_keyboard.cpp`)는 그대로
 - 새로 씀: `scripts/keyboard` (`lerobot-record` 와 같은 조작), `scripts/record` (recorder + keyboard 를 명령 하나로)

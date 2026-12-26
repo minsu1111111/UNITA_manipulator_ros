@@ -4,7 +4,7 @@
 
 | 단계 | 모두 | 로봇 PC (실제 팔 연결) | 시뮬 작업 |
 |---|---|---|---|
-| [1. Ubuntu 22.04 + ROS2 Humble](#1-ubuntu-2204--ros2-humble) | ✅ | ✅ | ✅ |
+| [1. Ubuntu 24.04 + ROS2 Jazzy](#1-ubuntu-2404--ros2-jazzy) | ✅ | ✅ | ✅ |
 | [2. conda 와 ROS 안 꼬이게](#2-conda-와-ros-안-꼬이게) | ✅ (conda 가 있으면) | ✅ | ✅ |
 | [3. 저장소 받기와 빌드](#3-저장소-받기와-빌드) | ✅ | ✅ | ✅ |
 | [4. ROS_DOMAIN_ID](#4-ros_domain_id--다른-사람-로봇과-섞이지-않게) | ✅ | ✅ | ✅ |
@@ -14,13 +14,13 @@
 
 **로봇 없이 개발하는 사람(비전·시뮬·음성 등)은 lerobot 을 설치하지 않아도 된다.** `mock:=true` 는 ROS 만으로 돈다.
 
-검증한 조합: Ubuntu 22.04, ROS2 Humble, lerobot 0.6.1 (동아리 fork), MuJoCo 3.8.1.
+검증한 조합: Ubuntu 24.04, ROS2 Jazzy, lerobot 0.6.1 (동아리 fork), MuJoCo 3.8.1.
 
 ---
 
-## 1. Ubuntu 22.04 + ROS2 Humble
+## 1. Ubuntu 24.04 + ROS2 Jazzy
 
-ROS2 공식 설치 문서(Ubuntu deb packages)대로 `ros-humble-desktop` 을 설치한다: https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html
+ROS2 공식 설치 문서(Ubuntu deb packages)대로 `ros-jazzy-desktop` 을 설치한다: https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html
 
 그다음 빌드 도구:
 
@@ -62,7 +62,7 @@ sudo rosdep init
 rosdep update
 ```
 ```bash
-cd ~/ros2_ws && source /opt/ros/humble/setup.bash && rosdep install --from-paths src --ignore-src -y --rosdistro humble
+cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
 ```
 
 빌드 — **반드시 `--symlink-install`** (python 파일을 고칠 때마다 다시 빌드하지 않아도 되고, `config/robot.env` 를 찾는 데도 필요하다):
@@ -74,7 +74,7 @@ cd ~/ros2_ws && colcon build --symlink-install
 새 터미널마다 ROS 와 이 워크스페이스를 불러와야 한다. `~/.bashrc` 끝에 한 번 넣어 두면 편하다:
 
 ```bash
-echo 'source /opt/ros/humble/setup.bash && source ~/ros2_ws/install/setup.bash' >> ~/.bashrc
+echo 'source /opt/ros/jazzy/setup.bash && source ~/ros2_ws/install/setup.bash' >> ~/.bashrc
 ```
 
 새 노드(`setup.py` 의 `entry_points`)나 새 파일을 추가했을 때만 다시 `colcon build --symlink-install`.
@@ -207,7 +207,7 @@ ros2 run lerobot_bridge robot --ros-args -p arm:=left -p cameras:=false -p max_r
 시뮬 노드는 ROS 노드라 시스템 python 에 MuJoCo 가 필요하다 (conda 꺼진 터미널에서):
 
 ```bash
-python3 -m pip install --user mujoco
+python3 -m pip install --user --break-system-packages mujoco
 ```
 
 장면 보기:
@@ -216,7 +216,7 @@ python3 -m pip install --user mujoco
 python3 -m mujoco.viewer --mjcf="$(ros2 pkg prefix lerobot_sim)/share/lerobot_sim/models/bimanual.xml"
 ```
 
-장면 파일은 MuJoCo 의 `<attach>` 를 쓰므로 최근 버전이 필요하다 (3.8.1 에서 확인. 옛 버전에서 `unrecognized element 'attach'` 가 나오면 `pip install --user -U mujoco`). 자세한 건 `lerobot_sim/README.md`.
+장면 파일은 MuJoCo 의 `<attach>` 를 쓰므로 최근 버전이 필요하다 (3.8.1 에서 확인. 옛 버전에서 `unrecognized element 'attach'` 가 나오면 `python3 -m pip install --user --break-system-packages -U mujoco`). 자세한 건 `lerobot_sim/README.md`.
 
 ---
 

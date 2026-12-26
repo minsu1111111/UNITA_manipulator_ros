@@ -1,5 +1,5 @@
 # 린트/포맷 설정 (lerobot_pac 과 같은 규칙). colcon 은 이 파일을 보지 않는다.
-target-version = "py310"   # ROS2 Humble 쪽 python. hw_host/ 는 3.12 에서 돌지만 3.10 문법 안에서 쓴다
+target-version = "py312"   # ROS2 Jazzy 의 시스템 python 과 lerobot env 모두 3.12
 line-length = 110
 extend-exclude = [
   "build", "install", "log",
